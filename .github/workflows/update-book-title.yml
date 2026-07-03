@@ -14,22 +14,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Normalize aiagency branding
+      - name: Normalize aiagency branding and URLs
         run: |
           python - <<'PY'
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
           original = s
-          # Visible branding only. URL path stays /AiAgency/ because that is the current GitHub Pages project path.
-          s = s.replace('>AI Agency<', '>aiagency<')
-          s = s.replace('<h3>AI Agency</h3>', '<h3>aiagency</h3>')
-          s = s.replace('navAgency:"AI Agency"', 'navAgency:"aiagency"')
-          s = s.replace('AI Agency, RailGuard', 'aiagency, RailGuard')
-          s = s.replace('AI Agency</a>', 'aiagency</a>')
+          s = s.replace('https://marjanmitrovic.github.io/AiAgency/', 'https://marjanmitrovic.github.io/aiagency/')
+          s = s.replace('AiAgency', 'aiagency')
+          s = s.replace('AI Agency', 'aiagency')
+          s = s.replace('AI agency', 'aiagency')
+          s = s.replace('aiagency, RailGuard', 'aiagency, RailGuard')
           if s != original:
               p.write_text(s, encoding='utf-8')
-              print('aiagency branding updated in portfolio.')
+              print('aiagency branding and URLs updated in portfolio.')
           else:
               print('No changes needed.')
           PY
@@ -41,8 +40,8 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Normalize aiagency branding in portfolio"
+            git commit -m "Normalize aiagency branding and URLs in portfolio"
             git push
           fi
 
-# trigger: aiagency-branding
+# trigger: aiagency-branding-url
