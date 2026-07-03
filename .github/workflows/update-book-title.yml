@@ -14,43 +14,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Update portfolio translations and preview meta
+      - name: Normalize aiagency branding
         run: |
           python - <<'PY'
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
           original = s
-          base = 'https:' + '//marjanmitrovic.github.io/portfolio/'
-          img = base + 'images/og-cover.jpg'
-          rows = [
-            ('property','og:title','Marjan Mitrovic | Portfolio'),
-            ('property','og:description','Apps, books, AI tools and digital products by Marjan Mitrovic.'),
-            ('property','og:type','website'),
-            ('property','og:url',base),
-            ('property','og:site_name','Marjan Mitrovic Portfolio'),
-            ('property','og:image',img),
-            ('property','og:image:width','1200'),
-            ('property','og:image:height','630'),
-            ('name','twitter:card','summary_large_image'),
-            ('name','twitter:title','Marjan Mitrovic | Portfolio'),
-            ('name','twitter:description','Apps, books, AI tools and digital products by Marjan Mitrovic.'),
-            ('name','twitter:image',img),
-          ]
-          meta = '\n'.join([f'  <meta {a}="{b}" content="{c}" />' for a,b,c in rows])
-          start = s.find('  <meta property="og:title"')
-          if start == -1:
-              start = s.find('  <meta name="twitter:card"')
-          end = s.find('  <link rel="canonical"')
-          if end == -1:
-              end = s.find('  <link rel="preconnect"')
-          if start != -1 and end != -1 and start < end:
-              s = s[:start] + meta + '\n' + s[end:]
-          elif end != -1:
-              s = s[:end] + meta + '\n' + s[end:]
+          # Visible branding only. URL path stays /AiAgency/ because that is the current GitHub Pages project path.
+          s = s.replace('>AI Agency<', '>aiagency<')
+          s = s.replace('<h3>AI Agency</h3>', '<h3>aiagency</h3>')
+          s = s.replace('navAgency:"AI Agency"', 'navAgency:"aiagency"')
+          s = s.replace('AI Agency, RailGuard', 'aiagency, RailGuard')
+          s = s.replace('AI Agency</a>', 'aiagency</a>')
           if s != original:
               p.write_text(s, encoding='utf-8')
-              print('Portfolio preview meta updated.')
+              print('aiagency branding updated in portfolio.')
           else:
               print('No changes needed.')
           PY
@@ -62,8 +41,8 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Add portfolio preview meta tags"
+            git commit -m "Normalize aiagency branding in portfolio"
             git push
           fi
 
-# trigger: meta-portfolio-2
+# trigger: aiagency-branding
